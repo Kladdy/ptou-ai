@@ -1,0 +1,48 @@
+[project]
+name = "ptou-ai"
+version = "0.1.0"
+description = "AI tooling for the podcast På tal om universum: transcription, titles, descriptions and episode artwork prompts."
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    # faster-whisper 1.2 passes av.open(..., metadata_errors=...), which PyAV 19 removed.
+    "av>=14,<19",
+    "faster-whisper>=1.1.0",
+]
+
+[project.scripts]
+ptou = "ptou_ai.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.14",
+    "ty>=0.0.1a21",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ptou_ai"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "ARG", "C4", "PTH", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003"]  # allow typographic quotes/em dashes in Swedish strings
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ARG"]
+
+[tool.ty.environment]
+python-version = "3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["slow: exercises the real whisper model"]
